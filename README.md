@@ -77,6 +77,21 @@ complete). **No priority is claimed for this file**; we did not check whether th
 already state this classification. It shows what avoiding a beginning would cost. It does not say which door the
 universe took, and it does not explain the big bang.
 
+`BGV/Curvature.lean` (6 theorems), namespace `Curvature`: **could the closed exit ever be seen?**
+A closed universe keeps a trace of its shape, the curvature parameter `|Ω_K| = 1/(aH)²`.
+
+| Statement | Theorem |
+|---|---|
+| Along the closed bounce, after `N` e-folds of growth, `|Ω_K| = 1/(e^{2N} − 1)` exactly | `omega_bounce`, `omega_efolds` |
+| Rescaling to today: `|Ω_K| = X/(e^{2N} − 1)`, `X = (a_end H_end / a₀H₀)²` | `omega_rescale` |
+| It is at least `ε` today exactly when `N ≤ ½ log(1 + X/ε)` | `detectable_iff`, `detectable_efolds` |
+| It is never exactly zero, however long inflation lasted | `never_zero` |
+
+With constant `H` during inflation and instant reheating (modelling assumptions, computed outside Lean), the closed
+exit leaves `|Ω_K| ≥ 10⁻³` today only if inflation lasted at most about 3.5 e-folds beyond the minimum of about 61,
+and `≥ 10⁻⁴` only within about 4.6. A detection of positive spatial curvature would support this exit; a null result
+excludes nothing. That curvature dilutes as `e^{−2N}` is textbook; no priority is claimed for this file.
+
 Every theorem depends only on the standard axioms `[propext, Classical.choice, Quot.sound]`.
 There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` for all its theorems.
 
@@ -86,7 +101,7 @@ There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` 
     lake build            # prints the axioms of every theorem
 
 Lean `v4.32.0-rc1`, Mathlib commit `2028213c0d615301c14937e52dcc899ee04481c4` (pinned in `lakefile.toml`).
-Verified on 2026-11-27 by `lake build` against that Mathlib commit (29 theorems in three files).
+Verified on 2026-11-27 by `lake build` against that Mathlib commit (35 theorems in four files).
 
 ## How it is set up, and its limits
 
