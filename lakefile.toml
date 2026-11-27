@@ -1,0 +1,10 @@
+name = "bgv"
+defaultTargets = ["BGV"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "2028213c0d615301c14937e52dcc899ee04481c4"
+
+[[lean_lib]]
+name = "BGV"

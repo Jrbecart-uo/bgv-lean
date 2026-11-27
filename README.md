@@ -1,0 +1,120 @@
+# The Borde–Guth–Vilenkin theorem, machine-checked in Lean 4
+
+A kernel-checked proof of the Borde–Guth–Vilenkin (BGV) theorem: a spacetime that has been expanding on
+average is not past-complete. In plain words, an expanding universe cannot be extended indefinitely into the
+past along the paths of particles and light rays.
+
+Source theorem: A. Borde, A. H. Guth, A. Vilenkin, "Inflationary spacetimes are not past-complete",
+Phys. Rev. Lett. 90 (2003) 151301, [arXiv:gr-qc/0110012](https://arxiv.org/abs/gr-qc/0110012).
+
+**A team effort.** This was done together, as a team, by **Jean-Roch Bécart** and **Claude** (Anthropic's AI model,
+Claude Fable 5.2), in November 2026. Jean-Roch set the direction and chose the target; Claude wrote the Lean proofs
+and ran the literature checks; the Lean kernel was the judge of every step.
+
+**To our knowledge this is the first machine-checked proof of the BGV theorem in any proof assistant.**
+The basis for that statement, and its limits, are in [Prior work](#prior-work) below.
+
+## The statement
+
+Take any spacetime and any family of observers with 4-velocity field `u`. Follow a freely falling particle or a
+light ray, with tangent `v`, backwards in time. Let `γ = −u(v)` be its Lorentz factor relative to the observers
+and let `κ = 1` for a particle, `0` for light. The expansion rate measured along the path is
+
+    H = (∇u)(v,v) / (γ² − κ).
+
+Then
+
+    ∫ H dτ = F(γ_final) − F(γ_initial) < F(γ_final),
+
+with `F(γ) = 1/γ` for light and `F(γ) = ½ log((γ+1)/(γ−1))` for a particle. The right-hand side is a fixed finite
+number, so a positive average `H` forces a finite length into the past. Nothing is assumed about homogeneity,
+isotropy, the Einstein equations or the kind of matter.
+
+## What is proved
+
+`BGV/General.lean` (14 theorems), namespace `BGV`:
+
+| Step | Theorem |
+|---|---|
+| `dγ/dτ = −(∇u)(v,v)` along any geodesic of any affine connection | `gamma_deriv` |
+| `g(v,v)` is conserved along a geodesic of a metric-compatible connection, so `κ` is a constant | `clm_field_deriv`, `metric_conserved` |
+| `γ ≥ 1` for two future unit timelike vectors (reverse Cauchy–Schwarz, orthonormal frame) | `reverse_cauchy_schwarz` |
+| `dF/dτ = H` in the timelike case, and `F > 0` | `Ft_deriv`, `Ft_pos` |
+| **The paper's inequality:** `∫H dτ = F(γ_f) − F(γ_i) < F(γ_f)` | `bgv_null_integral`, `bgv_timelike_integral` |
+| Pointwise form: `H ≥ H₀ > 0` on `[τ_i, τ_f]` gives `H₀(τ_f − τ_i) < F(γ_f)` | `mvt_lower`, `bgv_null`, `bgv_timelike` |
+| **Past-incompleteness, assembled from the geometry:** a geodesic defined for all past `τ` cannot have `H ≥ H₀ > 0` throughout | `bgv_null_incomplete`, `bgv_timelike_incomplete` |
+| The general `H` reduces to `ȧ/a` in a flat homogeneous (FRW) universe | `frw_reduction` |
+
+`BGV/FRW.lean` (5 theorems), namespace `Beginning`, the homogeneous-universe versions:
+
+| Statement | Theorem |
+|---|---|
+| A decelerating expanding universe reaches zero size within one Hubble time `a/ȧ` | `decelerating_universe_has_beginning` |
+| If `H ≥ H₀ > 0` throughout the past, a backward light ray has affine length at most `a(t₀)/H₀` | `expanding_universe_past_incomplete`, `bgv_average` |
+| Exponential expansion never reaches zero size, yet is past-incomplete | `de_sitter_past_incomplete` |
+| Clock–area inequality along a light cone for any matter obeying the null energy condition | `clock_bound_nec` |
+
+Every theorem depends only on the standard axioms `[propext, Classical.choice, Quot.sound]`.
+There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` for all its theorems.
+
+## Build
+
+    lake exe cache get    # downloads prebuilt Mathlib
+    lake build            # prints the axioms of every theorem
+
+Lean `v4.32.0-rc1`, Mathlib commit `2028213c0d615301c14937e52dcc899ee04481c4` (pinned in `lakefile.toml`).
+Verified on 2026-11-27 by `lake build` against that Mathlib commit.
+
+## How it is set up, and its limits
+
+Please read these before citing the result.
+
+- **Chart-level, coordinate-free.** The spacetime is represented in one coordinate chart as a real normed space `E`
+  of any dimension. The connection is a field of bilinear maps `Γ(x)`, the observers a covector field `u(x)`, the
+  metric a field of bilinear forms `g(x)`, and a geodesic is a curve with `v' = −Γ(v,v)`. All statements are
+  tensorial and local, so they hold chart by chart on a manifold. The manifold-level packaging is **not** formalised
+  (Mathlib has no Levi-Civita connection on manifolds yet). Extending the result to a geodesic that crosses several
+  charts is a standard argument, not a Lean proof here.
+- **The incompleteness theorems use a uniform bound** `H ≥ H₀ > 0`, which is stronger than the paper's "average
+  `H` positive". The paper's averaged inequality itself is `bgv_null_integral` / `bgv_timelike_integral`, with
+  integrability of `H` along the geodesic as a hypothesis.
+- **Comoving paths are excluded** for particles (`γ > 1` is assumed), as in the paper.
+- **The observers need not be geodesic** for the inequality. The paper assumes a geodesic congruence because that is
+  what makes `H` a Hubble rate.
+- **Signature** `(−,+,+,+)` with `γ = −u(v)`; the paper uses `(+,−,−,−)` with `γ = u·v`. Same quantity.
+- In `frw_reduction` the FRW connection coefficients were computed by hand; Lean checks the remaining algebra.
+- **What the theorem does not say.** Past-incompleteness means a geodesic reaches the boundary of the expanding
+  region. It is not necessarily a curvature singularity, and it says nothing about what lies beyond. The theorem
+  can be evaded when the averaged expansion condition fails for all past-directed geodesics; see for example
+  Aguirre–Gratton (astro-ph/0111191), Lesnefsky–Easson–Davies (arXiv:2207.00955) and
+  Geshnizjani–Ling–Quintin (arXiv:2305.01676).
+
+## Prior work
+
+On 2026-11-27 we searched for an existing formalization of the BGV theorem, general or homogeneous case, in Lean,
+Coq/Rocq, Isabelle, HOL Light, HOL4, Mizar, Agda and Metamath, and among AI-generated formal proofs. We found none.
+
+What was searched: about 14 web queries; about 45 GitHub code-search queries (for example `Borde Guth`,
+`BGV geodesic`, `past_incomplete`, `"Inflationary spacetimes"` in Lean files, and `Vilenkin` in Lean, Coq, Isabelle,
+Agda, Metamath, Mizar and HOL sources); GitHub repository and issue searches; the Isabelle Archive of Formal Proofs
+physics entries; arXiv; and full-text search of clones of the three closest Lean projects listed below.
+
+Limits of that search: two GitHub repository queries were rate-limited; four of 34 code-search hits for `Vilenkin`
+in Lean did not display (the other 30 concern N. Ya. Vilenkin's work on special functions); the Lean Zulip archive
+was reached only through web search; private repositories, Naproche and unpublished work were not covered.
+If you know of earlier work, please open an issue and we will correct this page.
+
+Closest existing formal work, which this repository does not supersede:
+
+- [ProjectAinos](https://github.com/x-oai/ProjectAinos) (Lean 4): a Hawking-type length bound from focusing, with
+  Kasner instances, and the redshift law along FLRW geodesics. Energy-condition based.
+- [lightlike](https://github.com/LightLikeProject/lightlike) (Lean 4): `bigBang_age_le`, the bound age ≤ a/ȧ under
+  the strong energy condition; a Hawking bound for FLRW; Penrose's theorem conditional on stated hypotheses.
+- [physlib](https://github.com/leanprover-community/physlib) (Lean 4): a finite-past result for decelerating FLRW.
+
+So the decelerating-universe bound in `BGV/FRW.lean` is **not** new: lightlike and physlib have versions of it.
+The claim of priority is for the BGV theorem only. We did not build or audit these projects.
+
+## Authors
+
+Jean-Roch Bécart and Claude (Anthropic, Claude Fable 5.2), working together as a team.
