@@ -35,7 +35,7 @@ isotropy, the Einstein equations or the kind of matter.
 
 ## What is proved
 
-`BGV/General.lean` (14 theorems), namespace `BGV`:
+`BGV/General.lean` (16 theorems), namespace `BGV`:
 
 | Step | Theorem |
 |---|---|
@@ -45,7 +45,8 @@ isotropy, the Einstein equations or the kind of matter.
 | `dF/dτ = H` in the timelike case, and `F > 0` | `Ft_deriv`, `Ft_pos` |
 | **The paper's inequality:** `∫H dτ = F(γ_f) − F(γ_i) < F(γ_f)` | `bgv_null_integral`, `bgv_timelike_integral` |
 | Pointwise form: `H ≥ H₀ > 0` on `[τ_i, τ_f]` gives `H₀(τ_f − τ_i) < F(γ_f)` | `mvt_lower`, `bgv_null`, `bgv_timelike` |
-| **Past-incompleteness, assembled from the geometry:** a geodesic defined for all past `τ` cannot have `H ≥ H₀ > 0` throughout | `bgv_null_incomplete`, `bgv_timelike_incomplete` |
+| **Past-incompleteness under the paper's hypothesis, assembled from the geometry:** a geodesic defined for all past `τ` cannot have *average* expansion rate `≥ H₀ > 0` over `[τ_i, τ_f]` for arbitrarily early `τ_i` | `bgv_null_incomplete_avg`, `bgv_timelike_incomplete_avg` |
+| The same with a pointwise bound: it cannot have `H ≥ H₀ > 0` throughout | `bgv_null_incomplete`, `bgv_timelike_incomplete` |
 | The general `H` reduces to `ȧ/a` in a flat homogeneous (FRW) universe | `frw_reduction` |
 
 `BGV/FRW.lean` (5 theorems), namespace `Beginning`, the homogeneous-universe versions:
@@ -112,8 +113,10 @@ them pointwise during a bounce is a heuristic. With `K = 1/64π²` and an inflat
 
 Prior work: the smeared-condition version is already in the literature with proper smearing, in Moghtaderi, Hull,
 Quintin and Geshnizjani, "How Much NEC Breaking Can the Universe Endure?"
-([arXiv:2503.19955](https://arxiv.org/abs/2503.19955)), which we read only in summary and which obtains the same
-factor 1/8 for `B = 1/32π`. Rubakov ([arXiv:1401.4024](https://arxiv.org/abs/1401.4024)) gives the differential form.
+([arXiv:2503.19955](https://arxiv.org/abs/2503.19955)). Checked against its TeX source: with `H = αt` near the bounce and
+half-duration `t_b`, they find `x_b ≡ αt_b²/2 ≲ 2πB`, "or equivalently, `αt_b² ≲ 1/8`" for `B = 1/32π` (uniform
+smearing; about 0.13 for `x_b` with smooth smearing). For the same `H = αt`, `duration_bound_snec` gives
+`αt_b² ≤ 4πB`, the same expression. Rubakov ([arXiv:1401.4024](https://arxiv.org/abs/1401.4024)) gives the differential form.
 **No priority is claimed for this file.**
 
 Every theorem depends only on the standard axioms `[propext, Classical.choice, Quot.sound]`.
@@ -125,7 +128,7 @@ There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` 
     lake build            # prints the axioms of every theorem
 
 Lean `v4.32.0-rc1`, Mathlib commit `2028213c0d615301c14937e52dcc899ee04481c4` (pinned in `lakefile.toml`).
-Verified on 2026-11-27 by `lake build` against that Mathlib commit (40 theorems in five files).
+Verified on 2026-11-27 by `lake build` against that Mathlib commit (42 theorems in five files).
 
 ## How it is set up, and its limits
 
@@ -137,9 +140,10 @@ Please read these before citing the result.
   tensorial and local, so they hold chart by chart on a manifold. The manifold-level packaging is **not** formalised
   (Mathlib has no Levi-Civita connection on manifolds yet). Extending the result to a geodesic that crosses several
   charts is a standard argument, not a Lean proof here.
-- **The incompleteness theorems use a uniform bound** `H ≥ H₀ > 0`, which is stronger than the paper's "average
-  `H` positive". The paper's averaged inequality itself is `bgv_null_integral` / `bgv_timelike_integral`, with
-  integrability of `H` along the geodesic as a hypothesis.
+- **The averaged incompleteness theorems** state the paper's condition as: there is no `H₀ > 0` with
+  `∫ H dτ ≥ H₀ (τ_f − τ_i)` for arbitrarily early `τ_i`. In words, the average expansion rate along the path has a
+  non-positive upper limit as the path is followed into the past. `H` may be negative on parts of the path.
+  Integrability of `H` on each interval is a hypothesis; the pointwise versions need none.
 - **Comoving paths are excluded** for particles (`γ > 1` is assumed), as in the paper.
 - **The observers need not be geodesic** for the inequality. The paper assumes a geodesic congruence because that is
   what makes `H` a Hubble rate.
@@ -178,6 +182,10 @@ Closest existing formal work, which this repository does not supersede:
 
 So the decelerating-universe bound in `BGV/FRW.lean` is **not** new: lightlike and physlib have versions of it.
 The claim of priority is for the BGV theorem only. We did not build or audit these projects.
+
+## Licence
+
+Apache License 2.0, the same as Mathlib. See `LICENSE`.
 
 ## Authors
 
