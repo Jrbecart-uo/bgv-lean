@@ -92,6 +92,30 @@ exit leaves `|Ω_K| ≥ 10⁻³` today only if inflation lasted at most about 3.
 and `≥ 10⁻⁴` only within about 4.6. A detection of positive spatial curvature would support this exit; a null result
 excludes nothing. That curvature dilutes as `e^{−2N}` is textbook; no priority is claimed for this file.
 
+`BGV/Bounce.lean` (5 theorems), namespace `Bounce`: **what does the flat exit cost?**
+Flat FRW with the acceleration equation `Ḣ = −4πG(ρ+P)`.
+
+| Statement | Theorem |
+|---|---|
+| The budget, exact: `∫(ρ+P) dt = −(H(t₂) − H(t₁))/(4πG)` | `nec_budget` |
+| Turning a non-expanding universe into one expanding at rate `H` costs at least `H/(4πG)` of integrated violation | `bounce_budget` |
+| **If** `ρ+P ≥ −K/τ⁴` over a bounce of duration `τ`, then `τ³ ≤ 4πGK/H` | `integral_lower`, `duration_bound_qi` |
+| **If** `ρ+P ≥ −B/(Gτ²)`, then `τ ≤ 4πB/H` | `duration_bound_snec` |
+
+The two lower limits on `ρ+P` are **hypotheses** of these theorems, not results. They borrow the scaling of
+published bounds: the quantum inequality for the null-contracted stress tensor of a massless scalar field
+(Fewster–Roman, [gr-qc/0209036](https://arxiv.org/abs/gr-qc/0209036), `K = 1/64π²` with Gaussian sampling) and the
+conjectured smeared null energy condition (Freivogel–Krommydas, [arXiv:1807.03808](https://arxiv.org/abs/1807.03808)).
+Those bounds limit sampled averages of free fields along timelike curves in flat or weakly curved space; applying
+them pointwise during a bounce is a heuristic. With `K = 1/64π²` and an inflation-scale `H` (computed outside Lean),
+`τ` comes out at about 17 to 31 Planck times for one field, where general relativity itself is not reliable.
+
+Prior work: the smeared-condition version is already in the literature with proper smearing, in Moghtaderi, Hull,
+Quintin and Geshnizjani, "How Much NEC Breaking Can the Universe Endure?"
+([arXiv:2503.19955](https://arxiv.org/abs/2503.19955)), which we read only in summary and which obtains the same
+factor 1/8 for `B = 1/32π`. Rubakov ([arXiv:1401.4024](https://arxiv.org/abs/1401.4024)) gives the differential form.
+**No priority is claimed for this file.**
+
 Every theorem depends only on the standard axioms `[propext, Classical.choice, Quot.sound]`.
 There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` for all its theorems.
 
@@ -101,7 +125,7 @@ There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` 
     lake build            # prints the axioms of every theorem
 
 Lean `v4.32.0-rc1`, Mathlib commit `2028213c0d615301c14937e52dcc899ee04481c4` (pinned in `lakefile.toml`).
-Verified on 2026-11-27 by `lake build` against that Mathlib commit (35 theorems in four files).
+Verified on 2026-11-27 by `lake build` against that Mathlib commit (40 theorems in five files).
 
 ## How it is set up, and its limits
 
