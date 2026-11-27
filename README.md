@@ -11,6 +11,9 @@ Phys. Rev. Lett. 90 (2003) 151301, [arXiv:gr-qc/0110012](https://arxiv.org/abs/g
 Claude Fable 5.2), in November 2026. Jean-Roch set the direction and chose the target; Claude wrote the Lean proofs
 and ran the literature checks; the Lean kernel was the judge of every step.
 
+**Status.** Every proof is checked by the Lean kernel. The choice of definitions and the match between the Lean
+statements and the physics paper have not yet been reviewed by a human expert in relativity or in formalization.
+
 **To our knowledge this is the first machine-checked proof of the BGV theorem in any proof assistant.**
 The basis for that statement, and its limits, are in [Prior work](#prior-work) below.
 
