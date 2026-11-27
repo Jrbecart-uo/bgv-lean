@@ -57,6 +57,26 @@ isotropy, the Einstein equations or the kind of matter.
 | Exponential expansion never reaches zero size, yet is past-incomplete | `de_sitter_past_incomplete` |
 | Clock–area inequality along a light cone for any matter obeying the null energy condition | `clock_bound_nec` |
 
+`BGV/Exits.lean` (10 theorems), namespace `Exits`: **if the universe had no beginning, what must be true instead?**
+A classification for homogeneous (FRW) universes obeying general relativity. "No beginning" means a backward light
+ray has unbounded affine length (`PastComplete`).
+
+| Exit | What it requires | Theorem |
+|---|---|---|
+| Flat or open space | `ρ + P < 0` at some past time: the null energy condition fails (a bounce, an "emergent" start, phantom matter) | `exits`, from `no_beginning_needs_Hdot_pos` |
+| Closed space | positive curvature, and `ρ + 3P ≤ 0` at the bounce (vacuum-like energy) | `bounce_needs_sec_violation`; example `a = cosh t`: `closed_bounce_complete`, `closed_bounce_friedmann`, `closed_bounce_hubble_dot`, `closed_bounce_nec` |
+| Outside the theorem | not homogeneous, or general relativity fails, or the edge is not a real end | not addressed |
+
+Supporting results: a universe whose size stays above a positive minimum has no beginning
+(`complete_of_bounded_below`); the acceleration equation `Ḣ = −4πG(ρ+P) + k/a²` follows from the Friedmann and
+continuity equations wherever `H ≠ 0` (`hubble_dot_curved`); a universe of ordinary matter and radiation
+(`ρ > 0`, `P ≥ 0`) cannot bounce, whatever its curvature (`no_bounce_with_ordinary_matter`).
+
+These are known results in physics (bounces in flat space need exotic matter; de Sitter space in closed slicing is
+complete). **No priority is claimed for this file**; we did not check whether the related Lean projects listed below
+already state this classification. It shows what avoiding a beginning would cost. It does not say which door the
+universe took, and it does not explain the big bang.
+
 Every theorem depends only on the standard axioms `[propext, Classical.choice, Quot.sound]`.
 There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` for all its theorems.
 
@@ -66,7 +86,7 @@ There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` 
     lake build            # prints the axioms of every theorem
 
 Lean `v4.32.0-rc1`, Mathlib commit `2028213c0d615301c14937e52dcc899ee04481c4` (pinned in `lakefile.toml`).
-Verified on 2026-11-27 by `lake build` against that Mathlib commit.
+Verified on 2026-11-27 by `lake build` against that Mathlib commit (29 theorems in three files).
 
 ## How it is set up, and its limits
 
@@ -85,6 +105,8 @@ Please read these before citing the result.
 - **The observers need not be geodesic** for the inequality. The paper assumes a geodesic congruence because that is
   what makes `H` a Hubble rate.
 - **Signature** `(−,+,+,+)` with `γ = −u(v)`; the paper uses `(+,−,−,−)` with `γ = u·v`. Same quantity.
+- In `exits` the acceleration equation is a hypothesis, because at a turning point `H = 0` it is an independent
+  Einstein equation; `a` and `H` are assumed differentiable for all `t`, with `ȧ` continuous.
 - In `frw_reduction` the FRW connection coefficients were computed by hand; Lean checks the remaining algebra.
 - **What the theorem does not say.** Past-incompleteness means a geodesic reaches the boundary of the expanding
   region. It is not necessarily a curvature singularity, and it says nothing about what lies beyond. The theorem
