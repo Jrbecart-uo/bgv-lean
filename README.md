@@ -128,7 +128,9 @@ There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` 
     lake build            # prints the axioms of every theorem
 
 Lean `v4.32.0-rc1`, Mathlib commit `2028213c0d615301c14937e52dcc899ee04481c4` (pinned in `lakefile.toml`).
-Verified on 2026-11-27 by `lake build` against that Mathlib commit (42 theorems in five files).
+Verified on 2026-11-27 from a fresh clone of this repository with the two commands above: 42 theorems in five
+files, all on the standard axioms. (The Mathlib build cache was already present on the test machine, so the cache
+download itself was not exercised.)
 
 ## How it is set up, and its limits
 
