@@ -119,6 +119,42 @@ smearing; about 0.13 for `x_b` with smooth smearing). For the same `H = αt`, `d
 `αt_b² ≤ 4πB`, the same expression. Rubakov ([arXiv:1401.4024](https://arxiv.org/abs/1401.4024)) gives the differential form.
 **No priority is claimed for this file.**
 
+`BGV/Quantum.lean` (10 theorems), namespace `Quantum`: **the quantum door.** The two "wave function of the
+universe" proposals, Hartle–Hawking's no-boundary state and Vilenkin's tunnelling state, in the simplest model:
+a closed universe of radius `a` with vacuum energy `V` (`H² = 8πGV/3`), Wheeler–DeWitt equation `ψ″ = U(a)ψ` with
+`U(a) = (3π/2G)² a² (1 − H²a²)`.
+
+| Statement | Theorem |
+|---|---|
+| `U > 0` exactly for `a < 1/H`, zero at `a = 1/H` | `barrier_sign` |
+| The turning point `1/H` is the minimum radius of the classical closed bounce `a = cosh(Ht)/H` of `Exits.lean` | `turning_point_is_bounce_radius` |
+| The barrier action `S(a) = (π/2GH²)(1 − (1 − H²a²)^{3/2})` has `S′ = √U` | `action_deriv`, `action_deriv_eq_sqrtU` |
+| WKB: `(e^{±S})″ = (S′² ± S″) e^{±S}` | `wkb_identity` |
+| The total exponent is `2S(1/H) = π/(GH²) = 3/(8G²V)`, the de Sitter horizon entropy | `action_total`, `exponent_is_entropy` |
+| `e^{+2S}` (no-boundary) prefers smaller `V`; `e^{−2S}` (tunnelling) prefers larger `V` | `opposite_preferences` |
+| For `V = ½m²φ²`: exponent `3π/(2Gm²N)` in e-folds `N`, and the relative weight of two inflation lengths | `exponent_quadratic`, `relative_weight` |
+
+The weights match Vilenkin ([gr-qc/0204061](https://arxiv.org/abs/gr-qc/0204061), Sec. 6):
+`P_T ∝ exp(−3/(8G²V))`, `P_H ∝ exp(+3/(8G²V))`. The prefactor `(3π/2G)²` is not printed in the sources we read; it
+follows by algebra from Vilenkin's rescaling `σ² = 2G/3π` ([gr-qc/9403010](https://arxiv.org/abs/gr-qc/9403010)).
+Operator ordering is ignored, as in the sources.
+
+Combined with `Curvature.lean` and the measured fluctuation amplitude (computed outside Lean, slow-roll relations
+assumed): the exponent falls by about `9×10⁸` per extra e-fold of inflation near `N = 61`. The bare no-boundary
+weight therefore favours the shortest inflation and the largest curvature observers could tolerate; a universe as
+flat as observed (`|Ω_K| < 0.004`) is down by about `10^(−10⁹)` relative to the shortest inflation, assuming the
+anthropic minimum is near `|Ω_K| ~ 1`. The tunnelling weight favours long inflation and unobservable curvature.
+Volume weighting by `e^{3N}` (Hartle–Hawking–Hertog, [arXiv:0711.4630](https://arxiv.org/abs/0711.4630)) changes
+this only beyond about `10⁶` e-folds.
+
+This does **not** show that either proposal is right. Both are disputed: Feldbrugge, Lehners and Turok
+([arXiv:1703.02076](https://arxiv.org/abs/1703.02076), [1705.00192](https://arxiv.org/abs/1705.00192)) argue that
+the Lorentzian path integral gives the inverse of the Hartle–Hawking weight and that perturbations are
+unsuppressed; Diaz Dorronsoro et al. ([arXiv:1705.05340](https://arxiv.org/abs/1705.05340)) and Vilenkin–Yamada
+([arXiv:1808.02032](https://arxiv.org/abs/1808.02032)) dispute this. That the no-boundary state favours little
+inflation and the tunnelling state much is textbook. The model has one degree of freedom, constant `V` during
+nucleation, and uses WKB. **No priority is claimed for this file.**
+
 Every theorem depends only on the standard axioms `[propext, Classical.choice, Quot.sound]`.
 There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` for all its theorems.
 
@@ -129,7 +165,8 @@ There is no `sorry` and no `native_decide`. Each file ends with `#print axioms` 
 
 Lean `v4.32.0-rc1`, Mathlib commit `2028213c0d615301c14937e52dcc899ee04481c4` (pinned in `lakefile.toml`).
 Verified on 2026-11-27 from a fresh clone of this repository with the two commands above: 42 theorems in five
-files, all on the standard axioms. (The Mathlib build cache was already present on the test machine, so the cache
+files, all on the standard axioms. `BGV/Quantum.lean` (10 more theorems) was added on 2026-11-30 and built locally
+against the same Mathlib commit. (The Mathlib build cache was already present on the test machine, so the cache
 download itself was not exercised.)
 
 ## How it is set up, and its limits
