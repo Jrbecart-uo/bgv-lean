@@ -17,6 +17,30 @@ statements and the physics paper have not yet been reviewed by a human expert in
 **To our knowledge this is the first machine-checked proof of the BGV theorem in any proof assistant.**
 The basis for that statement, and its limits, are in [Prior work](#prior-work) below.
 
+## In pictures
+
+The four figures below are drawn by `figures/make_figures.py` from the formulas proved in the Lean files.
+Numerical inputs (the measured fluctuation amplitude, slow-roll relations, instant reheating) are modelling
+assumptions, stated in each section further down.
+
+**1. The map.** What the theorems say, in one diagram.
+
+![If the universe had no beginning, what must be true instead?](figures/exits.png)
+
+**2. The quantum door.** A closed universe can appear by tunnelling through a barrier, and the barrier ends exactly
+where the classical bounce universe begins (`Quantum.lean`). The curves are schematic: the true exponent is about 10¹¹.
+
+![A universe from nothing: tunnelling through a barrier](figures/barrier.png)
+
+**3. Two proposals, opposite predictions.** The no-boundary weight favours the shortest inflation, the tunnelling
+weight the longest. A universe as flat as ours is down by about 10^(−1.1 billion) under the bare no-boundary weight.
+
+![The two proposals want opposite things](figures/weights.png)
+
+**4. Could we see a closed universe?** Only if inflation lasted barely longer than the minimum (`Curvature.lean`).
+
+![A closed universe is visible only in a narrow window](figures/curvature.png)
+
 ## The statement
 
 Take any spacetime and any family of observers with 4-velocity field `u`. Follow a freely falling particle or a
